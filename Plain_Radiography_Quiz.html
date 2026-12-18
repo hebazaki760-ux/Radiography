@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plain Radiography</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.pill-t{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.4);font-variant-numeric:tabular-nums;}
+.hbtns{margin-inline-start:auto;display:flex;gap:6px;}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;border-radius:20px;padding:5px 14px;font-size:.8em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,.18);}
+.prog-wrap{flex-basis:100%;background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 28px;}
+.by-line::before,.by-line::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7));}
+.by-line::after{background:linear-gradient(270deg,transparent,rgba(34,211,238,.7));}
+.by-line .by{color:#94a3b8;font-size:.85em;font-weight:500;letter-spacing:.25em;text-transform:uppercase;}
+.by-line .name{font-family:'Playfair Display',serif;font-size:1.9em;font-weight:900;letter-spacing:.03em;background:linear-gradient(135deg,#ffffff 0%,#22d3ee 60%,#0e7490 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.45));}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.toggles{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.tg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer;color:#cbd5e1;font-size:.92em;transition:border-color .2s,background .2s;}
+.tg:hover{border-color:rgba(34,211,238,.5);}
+.tg strong{display:block;color:#fff;font-weight:600;}
+.tg small{color:#94a3b8;font-size:.85em;}
+.tg input{position:absolute;opacity:0;pointer-events:none;}
+.tg .sw{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .2s;}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tg input:checked+.sw{background:linear-gradient(135deg,var(--teal),var(--teal-light));}
+.tg input:checked+.sw::after{transform:translateX(20px);}
+.tg input:focus-visible+.sw{outline:3px solid var(--teal-light);outline-offset:2px;}
+.tg:has(input:checked){border-color:var(--teal-light);background:rgba(34,211,238,.08);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.resume-box{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#fde68a;font-size:.9em;margin-bottom:22px;}
+.resume-box button{padding:7px 16px;border-radius:20px;border:0;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;}
+.resume-box .go{background:#f59e0b;color:#1c1203;}
+.resume-box .no{background:rgba(255,255,255,.12);color:#fde68a;margin-inline-start:6px;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:95px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;scroll-margin-top:calc(var(--sh,110px) + 4px);}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;scroll-margin-top:calc(var(--sh,110px) + 8px);}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-fig{border-left:4px solid var(--teal);background:#ecfeff;color:#155e75;padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-size:.9em;line-height:1.6;}
+.q-fig b{display:block;font-size:.8em;margin-bottom:2px;}
+.q-img{display:block;max-width:100%;max-height:340px;margin:0 auto 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px;}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.opt .otxt{flex:1;display:block;}
+.opt.correct .tr-o{color:#047857;}.opt.wrong .tr-o{color:#991b1b;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.tr-q,.tr-o{display:none;direction:rtl;text-align:right;}
+.tr-q{background:#fffbeb;border-right:4px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:10px 0 0 10px;margin:-6px 0 14px;font-size:.92em;line-height:1.7;font-weight:500;}
+.tr-o{color:#64748b;font-size:.88em;font-weight:400;margin-top:1px;}
+body[data-trq="1"] .tr-q{display:block;}
+body[data-tro="1"] .tr-o{display:block;}
+.tabsrow{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.tabsrow::-webkit-scrollbar{display:none;}
+.stab{padding:4px 12px;border-radius:16px;font-size:.75em;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#94a3b8;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.stab.active{background:rgba(34,211,238,.18);border-color:var(--teal-light);color:var(--teal-light);}
+.stab.warn{border-color:rgba(245,158,11,.5);color:#fcd34d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit.locked{opacity:.55;}
+.submit-hint{color:#94a3b8;font-size:.85em;margin-top:10px;}
+.un-panel{max-width:860px;margin:26px auto 0;padding:18px 20px;border-radius:18px;background:rgba(245,158,11,.1);border:1px solid #f59e0b;color:#fde68a;text-align:right;}
+.un-panel.flash{animation:flash .6s 2;}
+@keyframes flash{50%{background:rgba(245,158,11,.38);}}
+.un-title{font-weight:600;margin-bottom:6px;}
+.un-grp{font-size:.8em;color:#fbbf24;font-weight:700;margin:12px 0 6px;}
+.un-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.un-chip{padding:5px 12px;border-radius:14px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font-size:.85em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.un-chip:hover{background:#f59e0b;color:#1c1203;}
+#mapOv{position:fixed;inset:0;background:rgba(5,10,25,.75);z-index:1200;display:none;align-items:flex-end;justify-content:center;}
+#mapSheet{background:#0f1f3a;border:1px solid rgba(14,116,144,.5);border-radius:20px 20px 0 0;width:100%;max-width:860px;max-height:80vh;overflow:auto;padding:20px;color:#e2e8f0;}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:1.05em;}
+.mleg{display:flex;gap:14px;font-size:.8em;color:#94a3b8;margin:8px 0;}
+.mgrp{color:var(--teal-light);font-size:.8em;font-weight:700;margin:14px 0 8px;}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;}
+.mcell{height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#cbd5e1;font-weight:700;cursor:pointer;font-family:inherit;}
+.mcell.ok{background:rgba(16,185,129,.25);border-color:#10b981;color:#6ee7b7;}
+.mcell.no{background:rgba(239,68,68,.25);border-color:#ef4444;color:#fca5a5;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 6px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card.t{background:#ecfeff;border:2px solid #22d3ee;}
+.stat-card .num{font-size:1.8em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}.stat-card.t .num{color:#0891b2;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home,.btn-wrong{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-wrong{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover,.btn-wrong:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.rf{padding:6px 14px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:600;font-size:.85em;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.rf.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item.right{background:#f0fdf4;border-left:4px solid var(--green);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+.rev-item .yours{color:#b91c1c;font-weight:600;}
+.rev-item .right-ans{color:#047857;font-weight:600;}
+.rev-empty{color:#64748b;text-align:center;padding:14px;}
+button:focus-visible{outline:3px solid var(--teal-light);outline-offset:2px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}.sticky{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== إضافات خاصة بالأسئلة المقالية (لا تعدّل على أي ستايل أصلي) ===== */
+.ess-ta{width:100%;min-height:90px;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95em;color:#334155;resize:vertical;margin-bottom:10px;background:#fff;}
+.ess-ta:focus{outline:none;border-color:var(--teal);}
+.ess-btn{padding:10px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.92em;}
+.ess-btn:hover{transform:translateY(-2px);}
+.q-feedback.neutral{background:#ecfeff;border-left:4px solid var(--teal);color:#155e75;}
+.ess-ans{text-align:left;font-weight:600;margin-bottom:8px;}
+.ess-rate{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center;}
+.ess-rate button{padding:8px 16px;border-radius:12px;border:2px solid;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:.88em;background:#fff;}
+.ess-rate .ess-ok{border-color:var(--green);color:#065f46;}
+.ess-rate .ess-ok:hover{background:#f0fdf4;}
+.ess-rate .ess-no{border-color:var(--red);color:#7f1d1d;}
+.ess-rate .ess-no:hover{background:#fef2f2;}
+</style>
+</head>
+<body data-trq="0" data-tro="0">
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="pill pill-t" id="sT">⏱ 0:00</div>
+    <div class="hbtns"><button class="hbtn" id="trBtn" onclick="cycleTr()" aria-label="الترجمة">🌐</button><button class="hbtn" onclick="openMap()" aria-label="خريطة الأسئلة">🗺</button><button class="hbtn" onclick="goHome(true)" aria-label="الرئيسية">🏠</button></div>
+    <div class="tabsrow" id="tabsRow"></div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-card">
+    <span class="cross-icon">🩻</span>
+    <h1>Plain Radiography</h1>
+    <p class="subtitle">Positioning · Chest · Upper Limb · Pelvis &amp; Hip · Lower Limb · Spine</p>
+    <p class="by-line"><span class="by">By</span><span class="name">Heba Zaki</span></p>
+    <div id="resumeBox"></div>
+    <p class="section-label">اختر القسم</p>
+    <div class="filter-group" id="catGroup"></div>
+    <p class="section-label">خيارات الاختبار</p>
+    <div class="toggles">
+      <label class="tg"><span><strong>🔀 لخبطة ترتيب الأسئلة</strong><small>Shuffle questions (داخل كل قسم)</small></span><input type="checkbox" id="shQ"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🔁 لخبطة الاختيارات</strong><small>Shuffle answer choices</small></span><input type="checkbox" id="shO"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🌐 ترجمة السؤال للعربي</strong><small>Translate the question</small></span><input type="checkbox" id="trQ"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🔤 ترجمة الاختيارات للعربي</strong><small>Translate the answer choices</small></span><input type="checkbox" id="trO"><span class="sw"></span></label>
+    </div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="mapOv"><div id="mapSheet"></div></div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <div class="un-panel" id="unPanel" style="display:none"></div>
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" style="margin-top:22px">عرض النتيجة 🎯</button>
+    <p class="submit-hint" id="submitHint"></p>
+  </div>
+  <div id="resultsBox"></div>
+</div>
+
+<script>
+/* ========================= الأقسام ========================= */
+const S1="1. Introduction to Plain Radiography";
+const S2="2. Upper Airway and Chest";
+const S3="3. Thoracic Cage: Sternum, Ribs, Sternoclavicular Joint";
+const S4="4. Shoulder, Clavicle and Humerus";
+const S5="5. Elbow and Forearm";
+const S6="6. Wrist, Hand, Fingers and Thumb";
+const S7="7. Pelvis, Hip, Sacroiliac Joints, Sacrum and Femur";
+const S8="8. Knee and Leg";
+const S9="9. Ankle and Heel";
+const S10="10. Cervical and Dorsal Spine";
+const E1="First Lecture",E2="Second Lecture",E3="Third Lecture",E4="Fourth Lecture",E5="Fifth Lecture",E6="Sixth Lecture",E7="Seventh Lecture",E8="Eighth Lecture",E9="Ninth Lecture",E10="Tenth Lecture";
+
+/* ========================= الأسئلة ========================= */
+const ALL=[
+/* ---------- MCQ ---------- */
+{"cat":"mcq","sec":S1,"n":1,"q":"The midline is a longitudinal line that passes through the:","opts":["Mid coronal plane","Center of the axilla","Middle of the clavicle","Mid sagittal plane"],"c":3,"exp":"الـ midline هو خط طولي يمر عبر الـ Mid sagittal plane."},
+{"cat":"mcq","sec":S1,"n":2,"q":"The midclavicular line passes through the:","opts":["Apex of the axilla","Middle of the clavicle","Mid sagittal plane","Anterior axillary fold"],"c":1,"exp":"الـ midclavicular line يمر عبر منتصف الـ clavicle (Middle of the clavicle)."},
+{"cat":"mcq","sec":S1,"n":3,"q":"The epigastric line passes:","opts":["One inch below the xiphoid process","One inch above the xiphoid process","At the level of the clavicle","Through the umbilicus"],"c":0,"exp":"الـ epigastric line يمر على بُعد بوصة واحدة أسفل الـ xiphoid process."},
+{"cat":"mcq","sec":S1,"n":4,"q":"The palmar surface of the hand is its:","opts":["Anterior surface","Posterior surface","Lateral surface","Medial surface"],"c":0,"exp":"السطح الـ palmar لليد هو سطحها الـ Anterior."},
+{"cat":"mcq","sec":S1,"n":5,"q":"The dorsal surface of the foot is its:","opts":["Plantar surface (sole)","Medial surface","Anterior (upper) surface","Posterior surface"],"c":2,"exp":"السطح الـ dorsal للقدم هو سطحها الـ Anterior (العلوي)."},
+{"cat":"mcq","sec":S1,"n":6,"q":"In the PA projection, the X-ray tube is:","opts":["Anterior and the cassette posterior","Posterior and the cassette anterior","Above and the cassette below","Lateral and the cassette medial"],"c":1,"exp":"في الـ PA projection يكون الـ X-ray tube خلف المريض (Posterior) والـ cassette أمامه (anterior)."},
+{"cat":"mcq","sec":S1,"n":7,"q":"When a patient lies on his back, the position is called:","opts":["Erect","Supine","Prone","Lateral recumbent"],"c":1,"exp":"عندما يرقد المريض على ظهره يسمى الوضع Supine."},
+{"cat":"mcq","sec":S1,"n":8,"q":"In the Trendelenburg position, the patient is supine with the:","opts":["Head lower than the feet","Body standing upright","Knees flexed to 90°","Head higher than the feet"],"c":0,"exp":"في الـ Trendelenburg position يكون المريض supine ورأسه أخفض من القدمين (Head lower than the feet)."},
+{"cat":"mcq","sec":S1,"n":9,"q":"In the decubitus position, the X-ray beam is:","opts":["Vertical","Horizontal","Angled 45° caudally","Angled 30° cephalically"],"c":1,"exp":"في الـ decubitus position يكون شعاع الأشعة أفقيًا (Horizontal)."},
+{"cat":"mcq","sec":S1,"n":10,"q":"When the X-ray beam is angled towards the feet, this is called:","opts":["Caudal angulation","Cephalic angulation","Axial abduction","Tangential projection"],"c":0,"exp":"عندما يُوجَّه شعاع الأشعة نحو القدمين تسمى الزاوية Caudal angulation."},
+{"cat":"mcq","sec":S1,"n":11,"q":"Moving a limb away from the body is called:","opts":["Adduction","Abduction","Flexion","Extension"],"c":1,"exp":"تحريك الطرف بعيدًا عن الجسم يسمى Abduction."},
+{"cat":"mcq","sec":S1,"n":12,"q":"The gonads are protected from X-rays by covering them with a:","opts":["Curved cassette","Sponge support","Thin lead sheet","Cotton pad"],"c":2,"exp":"تُحمى الـ gonads من الأشعة بتغطيتها بـ Thin lead sheet."},
+{"cat":"mcq","sec":S1,"n":13,"q":"According to the 10-day rule, a married female of reproductive age is exposed to X-rays during the:","opts":["10 days after ovulation","First 10 days of the menstrual cycle","Last 10 days of the menstrual cycle","Middle 10 days of the cycle"],"c":1,"exp":"حسب الـ 10-day rule تُعرَّض المرأة المتزوجة في سن الإنجاب للأشعة خلال أول 10 أيام من الدورة الشهرية (First 10 days of the menstrual cycle)."},
+{"cat":"mcq","sec":S1,"n":14,"q":"To monitor radiation exposure, radiological staff should use a:","opts":["Immobilization aid","Lead marker","Bucky grid","Film badge"],"c":3,"exp":"لمراقبة التعرض للإشعاع يستخدم العاملون في الأشعة الـ Film badge."},
+
+{"cat":"mcq","sec":S2,"n":1,"q":"The common indication for a lateral X-ray of the pharynx is:","opts":["Pleural effusion","Heart disease","Adenoid","Rib fracture"],"c":2,"exp":"الاستخدام الشائع للـ lateral X-ray of the pharynx هو الكشف عن الـ Adenoid."},
+{"cat":"mcq","sec":S2,"n":2,"q":"The central ray in the lateral view of the pharynx is perpendicular to the:","opts":["Mastoid process","Sternal angle","Angle of the mandible","Laryngeal cartilage"],"c":2,"exp":"الـ central ray في الـ lateral view للـ pharynx يكون عموديًا على الـ Angle of the mandible."},
+{"cat":"mcq","sec":S2,"n":3,"q":"The basic view of the larynx is the:","opts":["Lordotic view","Apical view","Lateral view","PA view"],"c":2,"exp":"الـ view الأساسي للـ larynx هو الـ Lateral view."},
+{"cat":"mcq","sec":S2,"n":4,"q":"The basic views of the chest are:","opts":["AP and oblique","AP and lateral decubitus","Lordotic and apical","PA and lateral"],"c":3,"exp":"الـ views الأساسية للصدر هي PA and lateral."},
+{"cat":"mcq","sec":S2,"n":5,"q":"The FFD of 150–180 cm in chest radiography is used to:","opts":["Avoid cardiac magnification","Show the abdominal organs","Increase cardiac magnification","Reduce breathing movement"],"c":0,"exp":"يُستخدم الـ FFD من 150–180 cm في أشعة الصدر لتجنب تكبير القلب (Avoid cardiac magnification)."},
+{"cat":"mcq","sec":S2,"n":6,"q":"A routine chest X-ray is exposed after:","opts":["Forced expiration","Quiet breathing without stopping","Full expiration with arrested breathing","Deep inspiration with arrested breathing"],"c":3,"exp":"أشعة الصدر الروتينية تؤخذ بعد Deep inspiration مع حبس النفس (arrested breathing)."},
+{"cat":"mcq","sec":S2,"n":7,"q":"In the chest PA view, the central ray is over the:","opts":["5th dorsal vertebra","1st dorsal vertebra","Xiphoid process","10th dorsal vertebra"],"c":0,"exp":"في الـ chest PA view يكون الـ central ray فوق الـ 5th dorsal vertebra."},
+{"cat":"mcq","sec":S2,"n":8,"q":"In a good PA chest radiograph, the medial ends of the clavicles should be:","opts":["Equidistant from the midline","Superimposed on the scapulae","Below the diaphragm","Overlapping the spine on one side"],"c":0,"exp":"في الـ PA chest radiograph الجيدة تكون الأطراف الإنسية للـ clavicles على بُعد متساوٍ من الـ midline (Equidistant from the midline)."},
+{"cat":"mcq","sec":S2,"n":9,"q":"A left lateral chest view is chosen when there is:","opts":["Right lung disease only","Left lung disease or heart disease","Adenoid enlargement","Right rib fracture only"],"c":1,"exp":"يُختار الـ left lateral chest view عند وجود Left lung disease أو heart disease."},
+{"cat":"mcq","sec":S2,"n":10,"q":"The central ray in the lateral chest view is in the:","opts":["Midline","Sternal angle","Midaxilla","Lung apex"],"c":2,"exp":"الـ central ray في الـ lateral chest view يكون عند الـ Midaxilla."},
+{"cat":"mcq","sec":S2,"n":11,"q":"In the chest AP view, the central ray is over the:","opts":["Xiphoid process","Angle of the sternum","7th cervical vertebra","Lung apex"],"c":1,"exp":"في الـ chest AP view يكون الـ central ray فوق الـ Angle of the sternum."},
+{"cat":"mcq","sec":S2,"n":12,"q":"The apical view is used to show apical lesions obscured by the:","opts":["Clavicle and upper ribs","Scapula only","Sternum only","Heart and diaphragm"],"c":0,"exp":"يُستخدم الـ apical view لإظهار آفات القمة (apical lesions) المحجوبة بالـ Clavicle and upper ribs."},
+{"cat":"mcq","sec":S2,"n":13,"q":"The lordotic view is mainly used to show lesions in the:","opts":["Left lung apex","Trachea","Right middle lobe","Right lower lobe"],"c":2,"exp":"يُستخدم الـ lordotic view أساسًا لإظهار آفات الـ Right middle lobe."},
+{"cat":"mcq","sec":S2,"n":14,"q":"In the right anterior oblique (RAO) view of the chest, the X-ray passes from:","opts":["Right to left only","Superior to inferior","Anterior to posterior","Posterior to anterior"],"c":3,"exp":"في الـ RAO view للصدر يمر الشعاع من الخلف إلى الأمام (Posterior to anterior)."},
+{"cat":"mcq","sec":S2,"n":15,"q":"The central ray for oblique chest views is in the midclavicular line of the side:","opts":["With the suspected lesion only","Away from the film","Nearest to the film","Opposite to the X-ray tube"],"c":1,"exp":"في الـ oblique chest views يكون الـ central ray في الـ midclavicular line للجانب البعيد عن الـ film (Away from the film)."},
+{"cat":"mcq","sec":S2,"n":16,"q":"The main purpose of the lateral decubitus view is to detect:","opts":["Cardiac magnification","Mild pleural effusion","Adenoid enlargement","Rib fractures"],"c":1,"exp":"الغرض الرئيسي من الـ lateral decubitus view هو كشف الـ Mild pleural effusion."},
+{"cat":"mcq","sec":S2,"n":17,"q":"In suspected pleural effusion, the lateral decubitus view is done with the:","opts":["Affected side down","Patient erect","Affected side up","Patient prone"],"c":0,"exp":"عند الاشتباه في الـ pleural effusion يُؤخذ الـ lateral decubitus view والجانب المصاب لأسفل (Affected side down)."},
+{"cat":"mcq","sec":S2,"n":18,"q":"In a patient who cannot stand or sit, chest X-ray is done in the:","opts":["Prone PA position","Supine AP position","Trendelenburg position","Erect PA position"],"c":1,"exp":"المريض الذي لا يستطيع الوقوف أو الجلوس يُصوَّر صدره في الـ Supine AP position."},
+{"cat":"mcq","sec":S2,"n":19,"q":"For intensive care and old patients, the FFD used for chest X-ray is:","opts":["120 cm","180 cm","200 cm","80 cm"],"c":0,"exp":"الـ FFD المستخدم لأشعة الصدر لمرضى العناية المركزة (intensive care) وكبار السن هو 120 cm."},
+{"cat":"mcq","sec":S2,"n":20,"q":"For infants who cannot hold their breath, the exposure time should be:","opts":["As long as possible","Equal to adult time","As short as possible","At least 3 seconds"],"c":2,"exp":"للرضع الذين لا يستطيعون حبس النفس يجب أن يكون زمن التعريض As short as possible."},
+
+{"cat":"mcq","sec":S3,"n":1,"q":"The most basic and important view of the sternum is the:","opts":["AP view","Lordotic view","Axial view","Lateral view"],"c":3,"exp":"أهم view أساسي للـ sternum هو الـ Lateral view."},
+{"cat":"mcq","sec":S3,"n":2,"q":"In the oblique PA view of the sternum, the sides are raised to make an angle of:","opts":["60°","30°","90°","10°"],"c":1,"exp":"في الـ oblique PA view للـ sternum يُرفع الجانبان لتكوين زاوية 30°."},
+{"cat":"mcq","sec":S3,"n":3,"q":"For injury of the posterior ribs (1st–10th), the preferred view is:","opts":["PA view","Apical view","Lateral sternum view","AP view"],"c":3,"exp":"لإصابة الأضلاع الخلفية (1st–10th) يُفضَّل الـ AP view."},
+{"cat":"mcq","sec":S3,"n":4,"q":"For injury of the anterior ribs, the preferred view is:","opts":["PA view","AP view","Lateral decubitus view","AP lordotic view"],"c":0,"exp":"لإصابة الأضلاع الأمامية (anterior ribs) يُفضَّل الـ PA view."},
+{"cat":"mcq","sec":S3,"n":5,"q":"For oblique views of the upper ribs, the patient is turned:","opts":["90°","45°","10°","20°"],"c":1,"exp":"في الـ oblique views للأضلاع العليا يُدار المريض 45°."},
+{"cat":"mcq","sec":S3,"n":6,"q":"Radiographs of the lower ribs (9th–12th) are exposed at the end of:","opts":["Deep inspiration","Expiration","Swallowing","Normal breathing"],"c":1,"exp":"أشعة الأضلاع السفلية (9th–12th) تؤخذ في نهاية الـ Expiration."},
+{"cat":"mcq","sec":S3,"n":7,"q":"In the oblique view of the sternoclavicular joint, the patient is rotated:","opts":["60°","90°","20°","45°"],"c":2,"exp":"في الـ oblique view للـ sternoclavicular joint يُدار المريض 20°."},
+{"cat":"mcq","sec":S3,"n":8,"q":"The central ray for the straight PA view of the sternoclavicular joints is at:","opts":["D8–D9","C3–C4","D5–D6","D1–D2"],"c":3,"exp":"الـ central ray للـ straight PA view للـ sternoclavicular joints يكون عند D1–D2."},
+
+{"cat":"mcq","sec":S4,"n":1,"q":"In the AP view of the shoulder, the central ray is directed to the:","opts":["Lesser tuberosity","Xiphoid process","Spine of the scapula","Coracoid process"],"c":3,"exp":"في الـ AP view للـ shoulder يوجَّه الـ central ray إلى الـ Coracoid process."},
+{"cat":"mcq","sec":S4,"n":2,"q":"In the supero-inferior axial view of the shoulder, the cassette is placed:","opts":["Below the axilla","Over the sternum","Behind the back","Above the shoulder"],"c":0,"exp":"في الـ supero-inferior axial view للـ shoulder يوضع الـ cassette أسفل الإبط (Below the axilla)."},
+{"cat":"mcq","sec":S4,"n":3,"q":"In the outlet view of the shoulder, the central ray is angled:","opts":["30° cephalically","10–15° cephalically","45° caudally","10–15° caudally"],"c":3,"exp":"في الـ outlet view للـ shoulder يُميَّل الـ central ray بزاوية 10–15° caudally."},
+{"cat":"mcq","sec":S4,"n":4,"q":"AP shoulder with external rotation is used to show the:","opts":["Coracoid process","Greater tuberosity","Acromioclavicular joint","Lesser tuberosity"],"c":1,"exp":"يُستخدم الـ AP shoulder مع external rotation لإظهار الـ Greater tuberosity."},
+{"cat":"mcq","sec":S4,"n":5,"q":"AP shoulder with internal rotation is used to show the:","opts":["Medial epicondyle","Greater tuberosity","Radial head","Lesser tuberosity"],"c":3,"exp":"يُستخدم الـ AP shoulder مع internal rotation لإظهار الـ Lesser tuberosity."},
+{"cat":"mcq","sec":S4,"n":6,"q":"The view that best demonstrates the glenohumeral joint space is the:","opts":["Outlet view","Straight AP view","Lateral humerus view","AP oblique view"],"c":3,"exp":"الـ view الذي يُظهر الـ glenohumeral joint space بأفضل شكل هو الـ AP oblique view."},
+{"cat":"mcq","sec":S4,"n":7,"q":"For the AP view of the acromioclavicular joint, the patient:","opts":["Flexes both elbows to 90°","Raises both arms above the head","Lies prone","Holds a weight in each hand"],"c":3,"exp":"في الـ AP view للـ acromioclavicular joint يحمل المريض وزنًا في كل يد (Holds a weight in each hand)."},
+{"cat":"mcq","sec":S4,"n":8,"q":"For the infero-superior view of the clavicle, the central ray is angled:","opts":["10° caudal","90° cephalic","30° caudal","30° cephalic"],"c":3,"exp":"في الـ infero-superior view للـ clavicle يُميَّل الـ central ray بزاوية 30° cephalic."},
+{"cat":"mcq","sec":S4,"n":9,"q":"In the lateral view of the humerus, the elbow is flexed to:","opts":["30°","90°","45°","120°"],"c":1,"exp":"في الـ lateral view للـ humerus يُثنى الكوع بزاوية 90°."},
+{"cat":"mcq","sec":S4,"n":10,"q":"A supracondylar fracture is located in the:","opts":["Lower third of the humerus","Shaft of the ulna","Neck of the radius","Upper third of the humerus"],"c":0,"exp":"الـ supracondylar fracture تقع في الثلث السفلي من الـ humerus (Lower third of the humerus)."},
+{"cat":"mcq","sec":S4,"n":11,"q":"In the AP view for fracture of the humeral neck, the central ray is at the:","opts":["Mid shaft of the humerus","Humeral neck","Acromioclavicular joint","Olecranon"],"c":1,"exp":"في الـ AP view لكسر الـ humeral neck يكون الـ central ray عند الـ Humeral neck."},
+
+{"cat":"mcq","sec":S5,"n":1,"q":"The basic views of the elbow are:","opts":["Lateral and coyle","Axial and oblique","AP and lateral","PA and axial"],"c":2,"exp":"الـ views الأساسية للـ elbow هي AP and lateral."},
+{"cat":"mcq","sec":S5,"n":2,"q":"In the AP view of the elbow, the hand should be:","opts":["Clenched","Supinated","Midway between pronation and supination","Pronated"],"c":1,"exp":"في الـ AP view للـ elbow تكون اليد Supinated."},
+{"cat":"mcq","sec":S5,"n":3,"q":"In the lateral view of the elbow, the elbow is flexed:","opts":["30°","150°","90°","45°"],"c":2,"exp":"في الـ lateral view للـ elbow يُثنى الكوع بزاوية 90°."},
+{"cat":"mcq","sec":S5,"n":4,"q":"The axial view of the elbow is done in:","opts":["Full extension","Slight abduction only","Acute flexion","Pronation with extension"],"c":2,"exp":"الـ axial view للـ elbow يُؤخذ في Acute flexion."},
+{"cat":"mcq","sec":S5,"n":5,"q":"If a fracture of the humerus is suspected and the elbow cannot be extended, the AP elbow is done with the:","opts":["Elbow fully extended by force","Humerus in contact with the table","Patient lying prone","Forearm in contact with the table"],"c":1,"exp":"عند الاشتباه في كسر الـ humerus وعدم القدرة على فرد الكوع يُؤخذ الـ AP elbow والـ humerus ملامس للطاولة (Humerus in contact with the table)."},
+{"cat":"mcq","sec":S5,"n":6,"q":"The Coyle view is used to demonstrate the:","opts":["Humeral neck","Radial head","Calcaneus","Scaphoid bone"],"c":1,"exp":"يُستخدم الـ Coyle view لإظهار الـ Radial head."},
+{"cat":"mcq","sec":S5,"n":7,"q":"In the AP view of the forearm, the radiograph should display:","opts":["The wrist joint only","The elbow joint only","The shoulder and elbow joints","Both elbow and wrist joints"],"c":3,"exp":"في الـ AP view للـ forearm يجب أن تُظهر الصورة Both elbow and wrist joints."},
+
+{"cat":"mcq","sec":S6,"n":1,"q":"In the PA view of the wrist, the central ray is:","opts":["On the middle of the forearm","On the 3rd metacarpal head","Midway between the radial and ulnar styloid processes","On the 2nd metacarpal head"],"c":2,"exp":"في الـ PA view للـ wrist يكون الـ central ray في منتصف المسافة بين الـ radial و ulnar styloid processes."},
+{"cat":"mcq","sec":S6,"n":2,"q":"The best view to demonstrate a scaphoid fracture is:","opts":["Lateral wrist","PA wrist with radial deviation","PA wrist with ulnar deviation","AP wrist"],"c":2,"exp":"أفضل view لإظهار كسر الـ scaphoid هو الـ PA wrist with ulnar deviation."},
+{"cat":"mcq","sec":S6,"n":3,"q":"For the PA oblique view of the wrist, the wrist is placed at:","opts":["75°","20°","45°","10°"],"c":2,"exp":"في الـ PA oblique view للـ wrist توضع المعصم بزاوية 45°."},
+{"cat":"mcq","sec":S6,"n":4,"q":"In the PA view of the hand, the central ray is on the:","opts":["5th metacarpal head","Radial styloid process","3rd metacarpal head","2nd metacarpal head"],"c":2,"exp":"في الـ PA view لليد يكون الـ central ray على الـ 3rd metacarpal head."},
+{"cat":"mcq","sec":S6,"n":5,"q":"The lateral view of the hand is mainly used for:","opts":["Foreign body diagnosis","Scaphoid fracture","Bone age only","Carpal tunnel assessment"],"c":0,"exp":"يُستخدم الـ lateral view لليد أساسًا لتشخيص الجسم الغريب (Foreign body diagnosis)."},
+{"cat":"mcq","sec":S6,"n":6,"q":"In the fan lateral view of the hand, the central ray is on the:","opts":["2nd metacarpal head","5th metacarpal head","3rd metacarpal head","Radial styloid process"],"c":0,"exp":"في الـ fan lateral view لليد يكون الـ central ray على الـ 2nd metacarpal head."},
+{"cat":"mcq","sec":S6,"n":7,"q":"In the PA view of a single finger, the central ray is over the:","opts":["Proximal interphalangeal joint","Distal interphalangeal joint","Metacarpal base","Radial styloid process"],"c":0,"exp":"في الـ PA view لإصبع واحد يكون الـ central ray فوق الـ Proximal interphalangeal joint."},
+{"cat":"mcq","sec":S6,"n":8,"q":"In the AP view of the thumb, the surface in contact with the cassette is the:","opts":["Palmar surface","Ulnar surface","Plantar surface","Dorsal surface"],"c":3,"exp":"في الـ AP view للإبهام يكون السطح الملامس للـ cassette هو الـ Dorsal surface."},
+
+{"cat":"mcq","sec":S7,"n":1,"q":"In the AP view of both hips, the feet are internally rotated 15–20° to:","opts":["Overcome femoral neck anteversion","Reduce breathing movement","Show the sacrum clearly","Protect the gonads"],"c":0,"exp":"في الـ AP view للـ hips تُدار القدمان للداخل 15–20° للتغلب على الـ femoral neck anteversion."},
+{"cat":"mcq","sec":S7,"n":2,"q":"The central ray in the AP view of both hips is:","opts":["At the umbilicus","At the iliac crest","5 cm above the symphysis pubis","5 cm below the symphysis pubis"],"c":2,"exp":"الـ central ray في الـ AP view للـ hips يكون على بُعد 5 cm أعلى الـ symphysis pubis."},
+{"cat":"mcq","sec":S7,"n":3,"q":"In the lateral oblique view of a single hip, the hip is flexed:","opts":["30°","10°","90°","150°"],"c":2,"exp":"في الـ lateral oblique view لـ hip واحد يكون الـ hip مثنيًا 90°."},
+{"cat":"mcq","sec":S7,"n":4,"q":"The Von Rosen position is used in cases of:","opts":["Hip dysplasia","Patellar dislocation","Coccyx fracture","Sacroiliac arthritis"],"c":0,"exp":"يُستخدم الـ Von Rosen position في حالات الـ Hip dysplasia."},
+{"cat":"mcq","sec":S7,"n":5,"q":"In the PA view of the sacroiliac joints, the central ray is angled:","opts":["30° caudal","25° cephalic","10° caudal","10° cephalic"],"c":2,"exp":"في الـ PA view للـ sacroiliac joints يُميَّل الـ central ray بزاوية 10° caudal."},
+{"cat":"mcq","sec":S7,"n":6,"q":"In the AP view of the sacroiliac joints, the beam is angled:","opts":["25° cephalic","10° caudal","25° caudal","45° cephalic"],"c":0,"exp":"في الـ AP view للـ sacroiliac joints يُميَّل الشعاع بزاوية 25° cephalic."},
+{"cat":"mcq","sec":S7,"n":7,"q":"In the AP view of the coccyx, the central ray is angled:","opts":["25° cephalically","10° caudally","15° cephalically","10° cephalically"],"c":1,"exp":"في الـ AP view للـ coccyx يُميَّل الـ central ray بزاوية 10° caudally."},
+{"cat":"mcq","sec":S7,"n":8,"q":"In the AP view of the femur, the leg is rotated:","opts":["Externally 90°","Externally 15°","Internally 45°","Internally 15°"],"c":3,"exp":"في الـ AP view للـ femur تُدار الساق للداخل 15° (Internally 15°)."},
+
+{"cat":"mcq","sec":S8,"n":1,"q":"In the AP view of the knee, the central ray is:","opts":["At the mid tibia","On the head of the fibula","5 cm above the patella","1 cm below the lower pole of the patella"],"c":3,"exp":"في الـ AP view للركبة يكون الـ central ray على بُعد 1 cm أسفل القطب السفلي للـ patella."},
+{"cat":"mcq","sec":S8,"n":2,"q":"In the lateral view of the knee, the knee is flexed:","opts":["30°","90°","120°","0°"],"c":0,"exp":"في الـ lateral view للركبة تُثنى الركبة بزاوية 30°."},
+{"cat":"mcq","sec":S8,"n":3,"q":"The skyline (sunrise) view is done to show the:","opts":["Ankle mortise","Head of the fibula","Intercondylar fossa","Patella and patellofemoral joint"],"c":3,"exp":"يُؤخذ الـ skyline (sunrise) view لإظهار الـ Patella والـ patellofemoral joint."},
+{"cat":"mcq","sec":S8,"n":4,"q":"The tunnel view is done to demonstrate the:","opts":["Femoral condyles and intercondylar fossa","Patellofemoral joint only","Femoral neck","Proximal fibula only"],"c":0,"exp":"يُؤخذ الـ tunnel view لإظهار الـ Femoral condyles والـ intercondylar fossa."},
+{"cat":"mcq","sec":S8,"n":5,"q":"To see a fluid level in the knee, we use the:","opts":["Medial oblique view","AP view with the patient sitting","PA view with the patient prone","Lateral view with the patient supine"],"c":3,"exp":"لرؤية مستوى السائل (fluid level) في الركبة نستخدم الـ Lateral view والمريض supine."},
+{"cat":"mcq","sec":S8,"n":6,"q":"The PA view of the knee is used when the patient:","opts":["Has a fractured clavicle","Is an infant","Cannot extend his knee","Cannot flex his knee"],"c":2,"exp":"يُستخدم الـ PA view للركبة عندما لا يستطيع المريض فرد ركبته (Cannot extend his knee)."},
+{"cat":"mcq","sec":S8,"n":7,"q":"In the AP view of the leg, if both joints cannot be included, we include the:","opts":["Ankle joint always","Knee joint always","Joint close to the lesion","Joint far from the lesion"],"c":2,"exp":"في الـ AP view للساق إذا تعذر تضمين المفصلين نُضمِّن المفصل القريب من الآفة (Joint close to the lesion)."},
+
+{"cat":"mcq","sec":S9,"n":1,"q":"In the lateral view of the ankle, the foot makes an angle with the leg of:","opts":["90°","180°","120°","45°"],"c":0,"exp":"في الـ lateral view للكاحل تصنع القدم مع الساق زاوية 90°."},
+{"cat":"mcq","sec":S9,"n":2,"q":"The central ray in the lateral view of the ankle is on the:","opts":["Medial malleolus","Base of the 5th metatarsal","Calcaneus","Lateral malleolus"],"c":0,"exp":"الـ central ray في الـ lateral view للكاحل يكون على الـ Medial malleolus."},
+{"cat":"mcq","sec":S9,"n":3,"q":"In the mortise view, the ankle is rotated:","opts":["45° laterally","15–20° medially","15–20° laterally","90° medially"],"c":1,"exp":"في الـ mortise view يُدار الكاحل بمقدار 15–20° medially."},
+{"cat":"mcq","sec":S9,"n":4,"q":"The forced inversion view is done in suspected tear of the:","opts":["Medial ligaments","Cruciate ligaments","Lateral ligaments","Achilles tendon"],"c":2,"exp":"يُجرى الـ forced inversion view عند الاشتباه في تمزق الـ Lateral ligaments."},
+{"cat":"mcq","sec":S9,"n":5,"q":"In the axial view of the calcaneus, the central ray is angled:","opts":["10° caudal","30° caudal","60° cephalic","30° cephalic"],"c":3,"exp":"في الـ axial view للـ calcaneus يُميَّل الـ central ray بزاوية 30° cephalic."},
+
+{"cat":"mcq","sec":S10,"n":1,"q":"The open mouth view is used to show:","opts":["D1 and D2","C6 and C7","C1 and C2","L4 and L5"],"c":2,"exp":"يُستخدم الـ open mouth view لإظهار الفقرتين C1 و C2."},
+{"cat":"mcq","sec":S10,"n":2,"q":"Flexion and extension views of the cervical spine are called:","opts":["Tunnel views","Tangential views","Lordotic views","Dynamic views"],"c":3,"exp":"تُسمى الـ flexion و extension views للـ cervical spine باسم Dynamic views."},
+{"cat":"mcq","sec":S10,"n":3,"q":"The views listed for the dorsal spine are:","opts":["PA and lordotic","AP, lateral and oblique","AP and open mouth only","Axial and tunnel"],"c":1,"exp":"الـ views المذكورة للـ dorsal spine هي AP, lateral and oblique."},
+
+/* ---------- Essay (مقالي) ---------- */
+{"cat":"essay","sec":E1,"n":1,"q":"What is the difference between PA and AP views?","opts":[],"c":-1,"a":"In PA, the X-ray tube is posterior and the cassette is anterior; in AP, the cassette is posterior and the tube is anterior.","exp":"في الـ PA يكون الـ X-ray tube خلف المريض (posterior) والـ cassette أمامه (anterior)، وفي الـ AP يكون الـ cassette خلفه (posterior) والـ tube أمامه (anterior)."},
+{"cat":"essay","sec":E1,"n":2,"q":"What is the Trendelenburg position?","opts":[],"c":-1,"a":"Lying supine recumbent with the head lower than the feet.","exp":"هو الرقود على الظهر (supine recumbent) مع جعل الرأس أخفض من القدمين."},
+{"cat":"essay","sec":E1,"n":3,"q":"What is the difference between abduction and adduction?","opts":[],"c":-1,"a":"Abduction moves a limb away from the body; adduction moves it close to the body.","exp":"الـ abduction هو تحريك الطرف بعيدًا عن الجسم، بينما الـ adduction هو تحريكه ليقترب من الجسم."},
+
+{"cat":"essay","sec":E2,"n":1,"q":"Why is a chest X-ray performed at an FFD of 150–180 cm?","opts":[],"c":-1,"a":"To avoid cardiac magnification.","exp":"لتجنب تكبير القلب (cardiac magnification)."},
+{"cat":"essay","sec":E2,"n":2,"q":"Where is the central ray directed for a standard PA chest X-ray?","opts":[],"c":-1,"a":"Over the fifth dorsal vertebra.","exp":"يوجَّه الـ central ray فوق الـ fifth dorsal vertebra."},
+{"cat":"essay","sec":E2,"n":3,"q":"What is the main purpose of the lordotic chest view?","opts":[],"c":-1,"a":"To show a lesion in the right middle lobe or pleural effusion encysted in the transverse fissure of the right lung.","exp":"الغرض الرئيسي من الـ lordotic chest view هو إظهار آفة في الـ right middle lobe أو pleural effusion محصور (encysted) في الـ transverse fissure للرئة اليمنى."},
+
+{"cat":"essay","sec":E3,"n":1,"q":"At what respiratory phase is the exposure taken for the lower ribs (9th to 12th)?","opts":[],"c":-1,"a":"At the end of expiration.","exp":"تؤخذ الصورة للأضلاع السفلية (9th إلى 12th) في نهاية الـ expiration."},
+{"cat":"essay","sec":E3,"n":2,"q":"What is the angle made with the cassette in the oblique posteroanterior (PA) view of the sternum?","opts":[],"c":-1,"a":"30 degrees.","exp":"الزاوية 30 درجة مع الـ cassette في الـ oblique PA view للـ sternum."},
+
+{"cat":"essay","sec":E4,"n":1,"q":"What is the central ray landmark for the basic Antero-Posterior (AP) view of the shoulder?","opts":[],"c":-1,"a":"The coracoid process of the scapula.","exp":"نقطة الـ central ray في الـ basic AP view للـ shoulder هي الـ coracoid process للـ scapula."},
+{"cat":"essay","sec":E4,"n":2,"q":"What is the central ray angle and direction in the infero-superior view of the clavicle?","opts":[],"c":-1,"a":"The central ray is angled 30 degrees cephalic.","exp":"يُميَّل الـ central ray بزاوية 30 درجة cephalic في الـ infero-superior view للـ clavicle."},
+
+{"cat":"essay","sec":E5,"n":1,"q":"Where is the central ray directed for a basic AP view of the elbow?","opts":[],"c":-1,"a":"It is directed on the elbow 2 cm below the humeral epicondyles.","exp":"يوجَّه الـ central ray على الكوع أسفل الـ humeral epicondyles بمقدار 2 cm."},
+{"cat":"essay","sec":E5,"n":2,"q":"How much should the elbow be flexed in a basic lateral elbow view, and what is the hand position?","opts":[],"c":-1,"a":"The elbow is flexed by 90 degrees, and the hand is perpendicular (midway between pronation and supination) with the little finger in contact with the cassette.","exp":"يُثنى الكوع 90 درجة، وتكون اليد عمودية (في منتصف المسافة بين pronation و supination) مع ملامسة الإصبع الصغير للـ cassette."},
+{"cat":"essay","sec":E5,"n":3,"q":"In a partially flexed elbow with a suspected humerus fracture, what is placed under the forearm?","opts":[],"c":-1,"a":"A soft pad is placed under the forearm while the back of the arm is in contact with the cassette.","exp":"يوضع soft pad أسفل الـ forearm بينما يكون ظهر الذراع ملامسًا للـ cassette."},
+{"cat":"essay","sec":E5,"n":4,"q":"Where is the central ray directed for a basic AP view of the forearm, and which joints must be displayed?","opts":[],"c":-1,"a":"The central ray is perpendicular to the middle of the forearm, and both the elbow and wrist joints are displayed.","exp":"يكون الـ central ray عموديًا على منتصف الـ forearm، ويجب أن يظهر مفصلا الـ elbow والـ wrist."},
+
+{"cat":"essay","sec":E6,"n":1,"q":"Which wrist projection is best for demonstrating a fracture of the scaphoid, and where is the central ray directed?","opts":[],"c":-1,"a":"The Wrist PA with ulnar deviation view is best for demonstrating a scaphoid fracture, with the central ray directed perpendicular to the scaphoid.","exp":"أفضل إسقاط لكسر الـ scaphoid هو الـ Wrist PA with ulnar deviation، ويوجَّه الـ central ray عموديًا على الـ scaphoid."},
+{"cat":"essay","sec":E6,"n":2,"q":"Where is the central ray positioned for a Posteroanterior (PA) view of the hand?","opts":[],"c":-1,"a":"The central ray is directed on the 3rd metacarpal head.","exp":"يوجَّه الـ central ray على الـ 3rd metacarpal head."},
+{"cat":"essay","sec":E6,"n":3,"q":"What are the FFD (Focus-Film Distance) and Bucky settings used for the basic wrist and hand views?","opts":[],"c":-1,"a":"The FFD is 100 cm, and the Bucky is not used.","exp":"الـ FFD هو 100 cm ولا يُستخدم الـ Bucky."},
+
+{"cat":"essay","sec":E7,"n":1,"q":"AP Both Hips (Position & CR)","opts":[],"c":-1,"a":"Supine, legs internally rotated 15°–20°; CR 5 cm above symphysis pubis.","exp":"يكون المريض supine مع تدوير الساقين للداخل 15°–20°؛ والـ CR على بُعد 5 cm فوق الـ symphysis pubis."},
+{"cat":"essay","sec":E7,"n":2,"q":"Special Views of Hip & Von Rosen Use","opts":[],"c":-1,"a":"True lateral, frog-leg, and Von Rosen (used for hip dislocation/dysplasia).","exp":"الـ views الخاصة للـ hip هي true lateral و frog-leg و Von Rosen (ويُستخدم الـ Von Rosen في الـ hip dislocation/dysplasia)."},
+{"cat":"essay","sec":E7,"n":3,"q":"Basic Views of Femur & Key Positioning","opts":[],"c":-1,"a":"AP (15° internal leg rotation) and Lateral (45° knee flexion).","exp":"الـ views الأساسية للـ femur هي AP (مع تدوير الساق داخليًا 15°) و Lateral (مع ثني الركبة 45°)."},
+
+{"cat":"essay","sec":E8,"n":1,"q":"Where is the Central Ray (CR) directed in the AP view of the knee?","opts":[],"c":-1,"a":"It is directed 1 cm below the lower pole of the patella.","exp":"يوجَّه الـ CR على بُعد 1 cm أسفل القطب السفلي للـ patella."},
+{"cat":"essay","sec":E8,"n":2,"q":"How many degrees is the knee flexed in the standard lateral view of the knee?","opts":[],"c":-1,"a":"The knee is flexed 30 degrees.","exp":"تُثنى الركبة 30 درجة."},
+{"cat":"essay","sec":E8,"n":3,"q":"What is the purpose of the axial (skyline/sunrise) view of the knee?","opts":[],"c":-1,"a":"It is done to show the patella and the patellofemoral joint in an axial view.","exp":"يُؤخذ لإظهار الـ patella والـ patellofemoral joint في إسقاط axial."},
+{"cat":"essay","sec":E8,"n":4,"q":"Which structures are demonstrated in the tunnel view of the knee?","opts":[],"c":-1,"a":"It is done to see the femoral condyles and the intercondylar fossa.","exp":"يُؤخذ لرؤية الـ femoral condyles والـ intercondylar fossa."},
+
+{"cat":"essay","sec":E9,"n":1,"q":"How many degrees is the ankle rotated medially in the Mortise view compared to the AP view?","opts":[],"c":-1,"a":"It is rotated 15–20 degrees medially.","exp":"يُدار الكاحل بمقدار 15–20 درجة medially."},
+{"cat":"essay","sec":E9,"n":2,"q":"What are the exposure factors (kV, mAs, FFD, and film size) listed for the lateral view of the heel (calcaneus)?","opts":[],"c":-1,"a":"65 kV, 10 mAs, FFD of 100 cm, Bucky not used, and film size 8 × 10 inches.","exp":"العوامل هي 65 kV و 10 mAs و FFD بمقدار 100 cm، ولا يُستخدم الـ Bucky، ومقاس الفيلم 8 × 10 inches."},
+{"cat":"essay","sec":E9,"n":3,"q":"What is the angle and direction of the central ray in the axial ( planto-dorsal axial) view of the calcaneus?","opts":[],"c":-1,"a":"The central ray is angled 30 degrees toward the calcaneus (cephalic / toward the body).","exp":"يُميَّل الـ central ray بزاوية 30 درجة نحو الـ calcaneus (cephalic / نحو الجسم)."},
+
+{"cat":"essay","sec":E10,"n":1,"q":"What are the two basic radiographic views of the cervical spine mentioned in the lecture?","opts":[],"c":-1,"a":"Anteroposterior (AP) and Lateral views.","exp":"الـ views الأساسية للـ cervical spine هي الـ Anteroposterior (AP) والـ Lateral."},
+{"cat":"essay","sec":E10,"n":2,"q":"Which special view is used specifically to visualize C1 and C2 (the odontoid view)?","opts":[],"c":-1,"a":"The Open Mouth view.","exp":"الـ view المستخدم خصيصًا لإظهار C1 و C2 (الـ odontoid view) هو الـ Open Mouth view."},
+{"cat":"essay","sec":E10,"n":3,"q":"Name two special views of the cervical spine besides the open mouth view.","opts":[],"c":-1,"a":"Oblique view (right or left) and Dynamic views (flexion and extension).","exp":"الـ Oblique view (يمين أو يسار) والـ Dynamic views (flexion و extension)."},
+{"cat":"essay","sec":E10,"n":4,"q":"What are the three radiographic views listed for the dorsal (thoracic) spine?","opts":[],"c":-1,"a":"Anteroposterior (AP) view, Lateral view, and Oblique views (right and left).","exp":"هي الـ Anteroposterior (AP) view والـ Lateral view والـ Oblique views (يمين ويسار)."},
+{"cat":"essay","sec":E10,"n":5,"q":"Name two anatomical structures visible on a lateral thoracic spine radiograph according to the labeled image.","opts":[],"c":-1,"a":"Thoracic vertebral body, intervertebral disk space, vertebral endplate, neuroforamen, pedicle, or rib (any two).","exp":"يمكن ذكر أي اثنين من: thoracic vertebral body و intervertebral disk space و vertebral endplate و neuroforamen و pedicle و rib."}
+/*END_ALL*/
+];
+
+/* ========================= المنطق ========================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const LET='ABCDEFGH';
+const LS_KEY='quiz_plain_radiography_v1';
+
+const SECS=[];ALL.forEach(q=>{if(!SECS.includes(q.sec))SECS.push(q.sec);});
+const isEssay=q=>q.cat==='essay';
+const secType=s=>isEssay(ALL.find(q=>q.sec===s))?'essay':'mcq';
+const secShort=s=>{const t=secType(s);const arr=SECS.filter(x=>secType(x)===t);return (t==='essay'?'مقالي ':'MCQ ')+(arr.indexOf(s)+1);};
+const secName=s=>s.replace(/^\d+\.\s*/,'');
+const typeLabel=q=>q.cat==='essay'?'مقالي':q.cat==='tf'?'صح / غلط':q.cat==='match'?'Matching':'MCQ';
+const HAS_TR=ALL.some(q=>q.tq||(q.to&&q.to.length));
+const ansDone=(q,a)=>!!a&&(isEssay(q)?a.r!==undefined:a.o!==undefined);
+const ansOK=(q,a)=>isEssay(q)?a.r===1:a.o===q.c;
+
+let deck=[],answers={},elapsed=0,timer=null,filter='all',started=false,finished=false,forceSubmit=false;
+let opt={shQ:false,shO:false,trq:'0',tro:'0'};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+/* ---------- شاشة البداية ---------- */
+function inFilter(q){
+  if(filter==='all')return true;
+  if(filter.startsWith('t:'))return (isEssay(q)?'essay':'mcq')===filter.slice(2);
+  return SECS[+filter.slice(2)]===q.sec;
+}
+function updateCount(){$('qCount').textContent=ALL.filter(inFilter).length;}
+function buildFilters(){
+  const f=[{k:'all',t:'📚 الكل'},{k:'t:mcq',t:'📝 MCQ'},{k:'t:essay',t:'✍️ مقالي'}];
+  SECS.forEach((s,i)=>f.push({k:'s:'+i,t:secShort(s)+' · '+secName(s)}));
+  $('catGroup').innerHTML=f.map(x=>`<button class="filter-btn${x.k===filter?' active':''}" data-k="${x.k}">${esc(x.t)}</button>`).join('');
+  $('catGroup').querySelectorAll('.filter-btn').forEach(b=>b.onclick=()=>{filter=b.dataset.k;buildFilters();updateCount();});
+}
+
+/* ---------- الحفظ والاستكمال ---------- */
+function save(){
+  if(!started||finished)return;
+  opt.trq=document.body.dataset.trq;opt.tro=document.body.dataset.tro;
+  try{localStorage.setItem(LS_KEY,JSON.stringify({deck,answers,elapsed,opt}));}catch(e){}
+}
+function clearSave(){try{localStorage.removeItem(LS_KEY);}catch(e){}}
+function loadSave(){
+  try{
+    const sv=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(!sv||!Array.isArray(sv.deck)||!sv.deck.length)return null;
+    for(const d of sv.deck){const q=ALL[d.id];if(!q||!Array.isArray(d.perm)||d.perm.length!==q.opts.length)return null;}
+    sv.answers=sv.answers||{};sv.elapsed=sv.elapsed||0;sv.opt=sv.opt||opt;
+    return sv;
+  }catch(e){return null;}
+}
+function showResume(){
+  const sv=loadSave(),box=$('resumeBox');
+  if(!sv){box.innerHTML='';return;}
+  let done=0;sv.deck.forEach((d,di)=>{if(ansDone(ALL[d.id],sv.answers[di]))done++;});
+  box.innerHTML=`<div class="resume-box"><span>⏸ عندك اختبار لسه متكملش (${done}/${sv.deck.length} سؤال)</span><span><button class="go" onclick="resumeQuiz()">كمّل</button><button class="no" onclick="discardSave()">ابدأ من جديد</button></span></div>`;
+}
+function discardSave(){clearSave();showResume();}
+function resumeQuiz(){
+  const sv=loadSave();if(!sv)return;
+  deck=sv.deck;answers=sv.answers;elapsed=sv.elapsed;opt=sv.opt;
+  enter();
+}
+
+/* ---------- بناء الاختبار ---------- */
+function makeDeck(list){
+  const bySec={};SECS.forEach(s=>bySec[s]=[]);
+  list.forEach(i=>bySec[ALL[i].sec].push(i));
+  const out=[];
+  SECS.forEach(s=>{
+    let a=bySec[s];if(opt.shQ)a=shuffle(a);
+    a.forEach(i=>{
+      const q=ALL[i];let perm=q.opts.map((_,k)=>k);
+      if(opt.shO&&q.cat!=='tf'&&!isEssay(q))perm=shuffle(perm);
+      out.push({id:i,perm});
+    });
+  });
+  return out;
+}
+function startQuiz(){
+  const list=[];ALL.forEach((q,i)=>{if(inFilter(q))list.push(i);});
+  if(!list.length)return;
+  opt={shQ:$('shQ').checked,shO:$('shO').checked,trq:$('trQ').checked?'1':'0',tro:$('trO').checked?'1':'0'};
+  begin(list);
+}
+function begin(list){deck=makeDeck(list);answers={};elapsed=0;enter();}
+function enter(){
+  started=true;finished=false;forceSubmit=false;
+  document.body.dataset.trq=opt.trq;document.body.dataset.tro=opt.tro;
+  $('startScreen').style.display='none';
+  $('quizWrapper').style.display='block';
+  $('resultsBox').style.display='none';
+  $('cardsContainer').style.display='block';
+  document.querySelector('.submit-wrap').style.display='block';
+  $('stickyBar').style.display='block';
+  $('unPanel').style.display='none';
+  resetBtn();
+  render();buildTabs();updateStats();setPad();
+  window.scrollTo(0,0);
+  startTimer();save();
+}
+function setPad(){
+  const h=$('stickyBar').offsetHeight;
+  document.documentElement.style.setProperty('--sh',h+'px');
+  if(!finished)$('quizWrapper').style.paddingTop=(h+10)+'px';
+}
+window.addEventListener('resize',()=>{if(started&&!finished)setPad();});
+
+/* ---------- الرسم ---------- */
+function cardHTML(d,di){
+  const q=ALL[d.id];
+  let h=`<div class="q-card" id="qc-${di}"><div class="q-header"><div class="q-num">${q.n}</div><span class="cat-tag">${esc(secShort(q.sec))} · ${esc(secName(q.sec))}</span><span class="type-tag">${typeLabel(q)}</span></div>`;
+  h+=`<div class="q-text">${esc(q.q)}</div>`;
+  if(q.tq)h+=`<div class="tr-q">${esc(q.tq)}</div>`;
+  if(isEssay(q)){
+    h+=`<textarea class="ess-ta" id="ta-${di}" dir="auto" placeholder="اكتب إجابتك هنا (اختياري)..."></textarea>`;
+    h+=`<button class="ess-btn" id="rv-${di}" onclick="reveal(${di})">👁 اكشف الإجابة النموذجية</button>`;
+  }else{
+    h+='<div class="opts">';
+    d.perm.forEach((o,p)=>{
+      h+=`<button class="opt" data-letter="${LET[p]}" onclick="pick(${di},${p})"><span class="otxt">${esc(q.opts[o])}${q.to&&q.to[o]?`<span class="tr-o">${esc(q.to[o])}</span>`:''}</span></button>`;
+    });
+    h+='</div>';
+  }
+  h+=`<div class="q-feedback" id="fb-${di}" dir="auto"></div></div>`;
+  return h;
+}
+function render(){
+  let html='',cur=null;
+  deck.forEach((d,di)=>{
+    const q=ALL[d.id];
+    if(q.sec!==cur){
+      cur=q.sec;
+      html+=`<div class="sec-hdr" id="sec-${SECS.indexOf(cur)}"><div class="line"></div><div class="lbl">${esc(secShort(cur))} · ${esc(secName(cur))}</div><div class="line r"></div></div>`;
+    }
+    html+=cardHTML(d,di);
+  });
+  $('cardsContainer').innerHTML=html;
+  deck.forEach((d,di)=>{if(answers[di])applyAnswer(di);});
+}
+function buildTabs(){
+  const secs=[];deck.forEach(d=>{const s=ALL[d.id].sec;if(!secs.includes(s))secs.push(s);});
+  $('tabsRow').innerHTML=secs.map(s=>{const i=SECS.indexOf(s);return `<button class="stab" data-s="${i}" onclick="goSec(${i})">${esc(secShort(s))}</button>`;}).join('');
+}
+function goSec(i){const e=$('sec-'+i);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}
+function goTo(di){closeMap();const e=$('qc-'+di);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}
+window.addEventListener('scroll',()=>{
+  if(!started||finished)return;
+  const lim=$('stickyBar').offsetHeight+30;
+  let cur=null;const hs=document.querySelectorAll('.sec-hdr');
+  hs.forEach(h=>{if(h.getBoundingClientRect().top<=lim)cur=h.id.slice(4);});
+  if(cur===null&&hs.length)cur=hs[0].id.slice(4);
+  const row=$('tabsRow');
+  document.querySelectorAll('.stab').forEach(t=>{
+    const on=t.dataset.s===cur;
+    if(on&&!t.classList.contains('active')){
+      const r=row.getBoundingClientRect(),b=t.getBoundingClientRect();
+      row.scrollLeft+=(b.left-r.left)-(r.width/2-b.width/2);
+    }
+    t.classList.toggle('active',on);
+  });
+},{passive:true});
+
+/* ---------- الإجابة ---------- */
+function pick(di,p){
+  if(answers[di]!==undefined)return;
+  answers[di]={o:deck[di].perm[p]};
+  applyAnswer(di);updateStats();save();
+}
+function applyAnswer(di){
+  const d=deck[di],q=ALL[d.id],a=answers[di];
+  if(isEssay(q)){showEssay(di);return;}
+  const card=$('qc-'+di),fb=$('fb-'+di);
+  card.querySelectorAll('.opt').forEach((b,p)=>{
+    const o=d.perm[p];b.disabled=true;
+    if(o===q.c)b.classList.add('correct');else if(o===a.o)b.classList.add('wrong');
+  });
+  const ok=a.o===q.c;
+  card.classList.add(ok?'answered-correct':'answered-wrong');
+  fb.className='q-feedback '+(ok?'correct':'wrong');
+  fb.innerHTML=(ok?'✅ <b>إجابة صحيحة!</b>':'❌ <b>إجابة خاطئة.</b> الإجابة الصحيحة: <b dir="ltr">'+esc(q.opts[q.c])+'</b>')+'<br>'+esc(q.exp);
+  fb.style.display='block';
+}
+function reveal(di){
+  if(answers[di])return;
+  answers[di]={rev:1};showEssay(di);save();
+}
+function rate(di,v){
+  const a=answers[di];if(!a||a.r!==undefined)return;
+  a.r=v;showEssay(di);updateStats();save();
+}
+function showEssay(di){
+  const q=ALL[deck[di].id],a=answers[di],card=$('qc-'+di),fb=$('fb-'+di);
+  $('rv-'+di).style.display='none';
+  let h=`<div class="ess-ans" dir="ltr"><b>Model answer:</b> ${esc(q.a)}</div><div>${esc(q.exp)}</div>`;
+  if(a.r===undefined){
+    fb.className='q-feedback neutral';
+    h+=`<div class="ess-rate"><span>قيّم إجابتك:</span><button class="ess-ok" onclick="rate(${di},1)">✅ جاوبت صح</button><button class="ess-no" onclick="rate(${di},0)">❌ جاوبت غلط / ناقص</button></div>`;
+  }else{
+    const ok=a.r===1;
+    fb.className='q-feedback '+(ok?'correct':'wrong');
+    card.classList.add(ok?'answered-correct':'answered-wrong');
+    h+=`<div class="ess-rate"><span>${ok?'✅ تم تسجيلها صح':'❌ تم تسجيلها غلط'}</span></div>`;
+  }
+  fb.innerHTML=h;fb.style.display='block';
+}
+
+/* ---------- الإحصائيات ---------- */
+function counts(){
+  let an=0,c=0;
+  deck.forEach((d,di)=>{const q=ALL[d.id],a=answers[di];if(ansDone(q,a)){an++;if(ansOK(q,a))c++;}});
+  return {an,c,w:an-c};
+}
+function updateStats(){
+  const t=counts(),n=deck.length;
+  $('sNum').textContent=t.an+'/'+n;
+  $('sC').textContent='✅ '+t.c;
+  $('sW').textContent='❌ '+t.w;
+  $('sP').textContent='📊 '+(t.an?Math.round(t.c/t.an*100):0)+'%';
+  $('sFill').style.width=(n?t.an/n*100:0)+'%';
+  $('submitHint').textContent='جاوبت على '+t.an+' من '+n+' سؤال';
+  if($('unPanel').style.display!=='none')renderUn();
+}
+function startTimer(){
+  stopTimer();
+  $('sT').textContent='⏱ '+fmt(elapsed);
+  timer=setInterval(()=>{elapsed++;$('sT').textContent='⏱ '+fmt(elapsed);if(elapsed%5===0)save();},1000);
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+
+/* ---------- الترجمة ---------- */
+function cycleTr(){
+  const q=document.body.dataset.trq==='1',o=document.body.dataset.tro==='1';
+  const n=!q?[1,0]:(!o?[1,1]:[0,0]);
+  document.body.dataset.trq=String(n[0]);document.body.dataset.tro=String(n[1]);
+  save();
+}
+
+/* ---------- خريطة الأسئلة ---------- */
+function openMap(){
+  let h=`<div class="mhead"><b>🗺 خريطة الأسئلة</b><button class="hbtn" onclick="closeMap()">✕</button></div><div class="mleg"><span>⬜ لم يُجاب</span><span>🟩 صح</span><span>🟥 غلط</span></div>`;
+  let cur=null;
+  deck.forEach((d,di)=>{
+    const q=ALL[d.id],a=answers[di];
+    if(q.sec!==cur){if(cur!==null)h+='</div>';cur=q.sec;h+=`<div class="mgrp">${esc(secShort(cur))} · ${esc(secName(cur))}</div><div class="mgrid">`;}
+    const cls=ansDone(q,a)?(ansOK(q,a)?' ok':' no'):'';
+    h+=`<button class="mcell${cls}" onclick="goTo(${di})">${q.n}</button>`;
+  });
+  if(cur!==null)h+='</div>';
+  $('mapSheet').innerHTML=h;
+  $('mapOv').style.display='flex';
+}
+function closeMap(){$('mapOv').style.display='none';}
+$('mapOv').addEventListener('click',e=>{if(e.target===$('mapOv'))closeMap();});
+
+/* ---------- التسليم ---------- */
+function unanswered(){const o=[];deck.forEach((d,di)=>{if(!ansDone(ALL[d.id],answers[di]))o.push(di);});return o;}
+function resetBtn(){const b=$('submitBtn');b.classList.remove('locked');b.textContent='عرض النتيجة 🎯';forceSubmit=false;}
+function renderUn(){
+  const un=unanswered(),p=$('unPanel');
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('warn'));
+  if(!un.length){p.style.display='none';resetBtn();return;}
+  const groups={};un.forEach(di=>{const s=ALL[deck[di].id].sec;(groups[s]=groups[s]||[]).push(di);});
+  let h=`<div class="un-title">⚠️ لسه فيه ${un.length} سؤال متجاوبتش عليهم. اضغط على رقم السؤال للانتقال له، أو اضغط "سلّم رغم ذلك".</div>`;
+  Object.keys(groups).forEach(s=>{
+    h+=`<div class="un-grp">${esc(secShort(s))} · ${esc(secName(s))}</div><div class="un-chips">`+groups[s].map(di=>`<button class="un-chip" onclick="goTo(${di})">${ALL[deck[di].id].n}</button>`).join('')+'</div>';
+    const t=document.querySelector(`.stab[data-s="${SECS.indexOf(s)}"]`);if(t)t.classList.add('warn');
+  });
+  p.innerHTML=h;p.style.display='block';
+}
+function showResults(){
+  const un=unanswered();
+  if(un.length&&!forceSubmit){
+    forceSubmit=true;
+    const b=$('submitBtn');b.classList.add('locked');b.textContent='سلّم رغم ذلك ✔';
+    renderUn();
+    const p=$('unPanel');p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');
+    p.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  finish();
+}
+function finish(){
+  finished=true;stopTimer();clearSave();closeMap();
+  const total=deck.length;let c=0,u=0;
+  deck.forEach((d,di)=>{const q=ALL[d.id],a=answers[di];if(!ansDone(q,a))u++;else if(ansOK(q,a))c++;});
+  const w=total-c-u,pct=total?Math.round(c/total*100):0;
+  const msg=pct>=90?'ممتاز! مستواك رائع 🏆':pct>=75?'جيد جدًا، كمّل 👏':pct>=60?'كويس، محتاج شوية مراجعة 💪':'محتاج مراجعة أكتر، متقلقش وكمّل مذاكرة 📚';
+  const CIRC=439.82;
+  let rev='';
+  deck.forEach((d,di)=>{
+    const q=ALL[d.id],a=answers[di],done=ansDone(q,a),ok=done&&ansOK(q,a);
+    let body='';
+    if(isEssay(q)){
+      body+=`<div class="right-ans" dir="ltr">Model answer: ${esc(q.a)}</div>`;
+      if(!done)body+='<div class="yours">لم يتم تقييم الإجابة</div>';
+    }else{
+      if(!done)body+='<div class="yours">لم تُجب على هذا السؤال</div>';
+      else if(!ok)body+=`<div class="yours" dir="ltr">Your answer: ${esc(q.opts[a.o])}</div>`;
+      body+=`<div class="right-ans" dir="ltr">Correct answer: ${esc(q.opts[q.c])}</div>`;
+    }
+    rev+=`<div class="rev-item ${ok?'right':'wrong'}" data-st="${ok?'right':'wrong'}"><div class="rt">${esc(secShort(q.sec))} · ${q.n}. ${esc(q.q)}</div>${body}<div class="exp" dir="auto">${esc(q.exp)}</div></div>`;
+  });
+  $('resultsBox').innerHTML=
+`<h2>النتيجة النهائية</h2>
+<div class="score-ring"><svg width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><circle class="ring-bg" cx="80" cy="80" r="70"/><circle class="ring-fg" id="ringFg" cx="80" cy="80" r="70" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/></svg><div class="score-center"><div class="big">${pct}%</div><div class="small">${c} / ${total}</div></div></div>
+<div class="result-msg">${msg}</div>
+<div class="stats-grid"><div class="stat-card c"><div class="num">${c}</div><div class="lbl">✅ صح</div></div><div class="stat-card w"><div class="num">${w}</div><div class="lbl">❌ غلط</div></div><div class="stat-card p"><div class="num">${u}</div><div class="lbl">⏭ لم يُجاب</div></div><div class="stat-card t"><div class="num">${fmt(elapsed)}</div><div class="lbl">⏱ الوقت</div></div></div>
+<button class="btn-re" onclick="retrySame()">🔄 إعادة الاختبار</button>
+${c<total?'<button class="btn-wrong" onclick="retryWrong()">❌ إعادة الأسئلة الغلط / غير المُجابة فقط</button>':''}
+<button class="btn-home" onclick="goHome(false)">🏠 الرئيسية</button>
+<div class="review-section"><h3>مراجعة الأسئلة</h3><div class="rev-filters"><button class="rf active" onclick="setRev('all',this)">الكل (${total})</button><button class="rf" onclick="setRev('wrong',this)">الغلط (${w+u})</button><button class="rf" onclick="setRev('right',this)">الصح (${c})</button></div><div id="revList">${rev}</div></div>`;
+  $('stickyBar').style.display='none';
+  $('cardsContainer').style.display='none';
+  document.querySelector('.submit-wrap').style.display='none';
+  $('quizWrapper').style.paddingTop='20px';
+  $('resultsBox').style.display='block';
+  window.scrollTo(0,0);
+  setTimeout(()=>{$('ringFg').style.strokeDashoffset=CIRC*(1-pct/100);},60);
+}
+function setRev(f,btn){
+  document.querySelectorAll('.rf').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  let n=0;
+  document.querySelectorAll('#revList .rev-item').forEach(e=>{const show=f==='all'||e.dataset.st===f;e.style.display=show?'':'none';if(show)n++;});
+  const old=document.getElementById('revEmpty');if(old)old.remove();
+  if(!n)$('revList').insertAdjacentHTML('beforeend','<div class="rev-empty" id="revEmpty">لا توجد أسئلة في هذا التصنيف</div>');
+}
+function retrySame(){begin(deck.map(d=>d.id));}
+function retryWrong(){
+  const ids=[];deck.forEach((d,di)=>{const q=ALL[d.id],a=answers[di];if(!(ansDone(q,a)&&ansOK(q,a)))ids.push(d.id);});
+  if(ids.length)begin(ids);
+}
+
+/* ---------- الرئيسية ---------- */
+function goHome(ask){
+  if(ask&&started&&!finished&&!confirm('الرجوع للرئيسية؟ تقدمك محفوظ وتقدر تكمّل بعدين.'))return;
+  stopTimer();if(started&&!finished)save();
+  started=false;closeMap();
+  $('quizWrapper').style.display='none';
+  $('stickyBar').style.display='none';
+  $('startScreen').style.display='block';
+  showResume();updateCount();
+  window.scrollTo(0,0);
+}
+window.addEventListener('beforeunload',save);
+
+/* ---------- تشغيل ---------- */
+buildFilters();updateCount();showResume();
+if(!HAS_TR){
+  $('trQ').closest('.tg').style.display='none';
+  $('trO').closest('.tg').style.display='none';
+  $('trBtn').style.display='none';
+}
+</script>
+</body>
+</html>
